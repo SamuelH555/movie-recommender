@@ -150,3 +150,22 @@ DATABASES = {
 LOGIN_URL = '/login/' 
 LOGIN_REDIRECT_URL = '/'
 LOGOUT_REDIRECT_URL = '/login/'
+
+# Necesario porque DEBUG=False: Django exige una lista explícita de
+# dominios autorizados a enviar formularios (login, registro, chat), o
+# rechaza la petición con "CSRF verification failed" aunque el dominio
+# ya esté en ALLOWED_HOSTS. RAILWAY_PUBLIC_DOMAIN la inyecta Railway
+# automáticamente con el dominio que te asignó (ej. tu-app.up.railway.app).
+_railway_domain = config('RAILWAY_PUBLIC_DOMAIN', default=None)
+CSRF_TRUSTED_ORIGINS = []
+if _railway_domain:
+    CSRF_TRUSTED_ORIGINS.append(f'https://{_railway_domain}')
+
+# Si tienes un dominio propio o distinto, agrégalo aquí también separado
+# por comas en la variable de entorno CSRF_EXTRA_ORIGINS, por ejemplo:
+# CSRF_EXTRA_ORIGINS=https://midominio.com,https://www.midominio.com
+_extra_origins = config('CSRF_EXTRA_ORIGINS', default='')
+if _extra_origins:
+    CSRF_TRUSTED_ORIGINS.extend(
+        origin.strip() for origin in _extra_origins.split(',') if origin.strip()
+    )
